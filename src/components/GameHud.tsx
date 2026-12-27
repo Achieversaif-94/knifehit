@@ -43,24 +43,33 @@ export function GameHud({ hud, onToggleMute, onPause, onRestart }: GameHudProps)
           )}
         </div>
 
-        {/* Top-Center: Stage & 5-Stage Boss Cycle Pips (Playing only) */}
+        {/* Top-Center: Stage & Dynamic Boss Cycle Pips (Playing only) */}
         {showActiveHud && (
           <div className="flex flex-col items-center pt-0.5">
             <div className="flex items-center gap-1.5">
               {hud.isBoss && <BossCrownIcon className="w-4 h-4" />}
               <span
                 className={`hud-label text-sm sm:text-base font-extrabold leading-none ${
-                  hud.isBoss ? 'text-[#f5b951]' : 'text-[#f2ebdc]'
+                  hud.isBoss
+                    ? 'text-[#f5b951]'
+                    : hud.mode === 'hard'
+                      ? 'text-[#ff9b85]'
+                      : 'text-[#f2ebdc]'
                 }`}
                 data-testid="hud-stage"
               >
                 {hud.isBoss && hud.bossName ? hud.bossName : `Stage ${hud.stage}`}
               </span>
+              {hud.mode === 'hard' && (
+                <span className="hud-label text-[10px] font-bold text-[#ff7b61] leading-none">
+                  · Hard
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-2 mt-2" aria-label={`Stage ${hud.stage}`}>
-              {[0, 1, 2, 3, 4].map((idx) => {
-                const isBossPip = idx === 4;
+              {Array.from({ length: hud.cycleLength }).map((_, idx) => {
+                const isBossPip = idx === hud.cycleLength - 1;
                 const isCompleted = idx < hud.cycleIndex;
                 const isCurrent = idx === hud.cycleIndex;
                 if (isBossPip) {
@@ -70,7 +79,9 @@ export function GameHud({ hud, onToggleMute, onPause, onRestart }: GameHudProps)
                       className={`block w-3 h-3 rotate-45 border transition-colors ${
                         isCurrent
                           ? 'bg-[#f5b951] border-[#fff0c2]'
-                          : 'bg-[#1a252e]/80 border-[#a68344]'
+                          : hud.mode === 'hard'
+                            ? 'bg-[#2a1715]/85 border-[#cf644c]'
+                            : 'bg-[#1a252e]/80 border-[#a68344]'
                       }`}
                     />
                   );
@@ -80,7 +91,9 @@ export function GameHud({ hud, onToggleMute, onPause, onRestart }: GameHudProps)
                     key={idx}
                     className={`block w-2.5 h-2.5 rounded-full border transition-colors ${
                       isCompleted
-                        ? 'bg-[#f5b951] border-[#f5b951]'
+                        ? hud.mode === 'hard'
+                          ? 'bg-[#ff7b61] border-[#ff7b61]'
+                          : 'bg-[#f5b951] border-[#f5b951]'
                         : isCurrent
                           ? 'bg-[#f7f1e3] border-[#f7f1e3]'
                           : 'bg-[#1a252e]/80 border-[#738491]'

@@ -91,6 +91,28 @@ export function getTargetPalette(theme: TargetTheme): TargetPalette {
         crack: '#3e2d15',
         splinter: '#d9b566',
       };
+    case 'donut':
+      return {
+        outerBark: '#8f5932',
+        innerBark: '#d4945c',
+        faceLight: '#ff96ba',
+        faceMid: '#f26b9c',
+        faceDark: '#d64c80',
+        ring: '#b83265',
+        crack: '#752344',
+        splinter: '#ff9ec2',
+      };
+    case 'crown':
+      return {
+        outerBark: '#6b4710',
+        innerBark: '#d9a441',
+        faceLight: '#9e2632',
+        faceMid: '#781924',
+        faceDark: '#4f0e16',
+        ring: '#f5c451',
+        crack: '#38090f',
+        splinter: '#f5c451',
+      };
     case 'oak':
     default:
       return {
@@ -589,6 +611,86 @@ export function drawTargetFace(
     ctx.fillStyle = '#d9a441';
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (theme === 'donut') {
+    // Warm golden-brown dough edge ring.
+    ctx.strokeStyle = '#d99a5b';
+    ctx.lineWidth = r * 0.08;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.87, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Wavy pink icing sheen.
+    ctx.strokeStyle = 'rgba(255, 224, 236, 0.52)';
+    ctx.lineWidth = r * 0.07;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.62, Math.PI * 1.15, Math.PI * 1.78);
+    ctx.stroke();
+
+    // Colorful sprinkles.
+    const sprinkleColors = ['#fff59d', '#7dd3fc', '#ffffff', '#fde047', '#a7f3d0'];
+    for (let i = 0; i < 18; i += 1) {
+      const a = (i * Math.PI * 2) / 18 + (i % 2) * 0.15;
+      const dist = r * (0.46 + (i % 3) * 0.13);
+      ctx.save();
+      ctx.translate(Math.sin(a) * dist, Math.cos(a) * dist);
+      ctx.rotate(a + i * 0.9);
+      ctx.fillStyle = sprinkleColors[i % sprinkleColors.length];
+      ctx.beginPath();
+      ctx.roundRect(-r * 0.055, -r * 0.018, r * 0.11, r * 0.036, r * 0.018);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Donut center hole matching dark workshop backdrop.
+    ctx.fillStyle = '#a86b3a';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.27, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#142029';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.21, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (theme === 'crown') {
+    // Royal velvet quilted spokes & gilded filigree.
+    ctx.strokeStyle = '#f5c451';
+    ctx.lineWidth = r * 0.035;
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i * Math.PI * 2) / 8;
+      ctx.beginPath();
+      ctx.moveTo(Math.sin(a) * r * 0.24, Math.cos(a) * r * 0.24);
+      ctx.lineTo(Math.sin(a) * r * 0.82, Math.cos(a) * r * 0.82);
+      ctx.stroke();
+    }
+
+    // Alternating sapphire & emerald jewels around the brass bezel.
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i * Math.PI * 2) / 8 + Math.PI / 8;
+      ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#34d399';
+      ctx.beginPath();
+      ctx.arc(Math.sin(a) * r * 0.895, Math.cos(a) * r * 0.895, r * 0.048, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff5d6';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Center gold crown medallion.
+    ctx.fillStyle = '#d9a441';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f7d572';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.16, r * 0.1);
+    ctx.lineTo(-r * 0.14, -r * 0.1);
+    ctx.lineTo(-r * 0.05, 0);
+    ctx.lineTo(0, -r * 0.14);
+    ctx.lineTo(r * 0.05, 0);
+    ctx.lineTo(r * 0.14, -r * 0.1);
+    ctx.lineTo(r * 0.16, r * 0.1);
+    ctx.closePath();
     ctx.fill();
   } else {
     // Organic wood-grain rings.

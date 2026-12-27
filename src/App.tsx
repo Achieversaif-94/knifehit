@@ -5,21 +5,22 @@ import { GameHud } from './components/GameHud';
 import { TitleLockupSvg } from './components/KnifeSvg';
 import { GameOverModal, PauseModal } from './components/StatusModals';
 import { KnifeHitEngine } from './game/engine';
-import type { HudSnapshot, KnifeId } from './game/types';
+import type { GameMode, HudSnapshot, KnifeId } from './game/types';
 
 const BACKDROP_URL = '/src/assets/images/workshop_backdrop_1798399360883.jpg';
 
 const INITIAL_HUD: HudSnapshot = {
   screen: 'title',
   phase: 'active',
+  mode: 'normal',
   score: 0,
   bestScore: 0,
   stage: 1,
   bestStage: 1,
   isBoss: false,
   bossName: null,
-  knivesRemaining: 7,
-  knivesTotal: 7,
+  knivesRemaining: 5,
+  knivesTotal: 5,
   apples: 0,
   runApples: 0,
   bossesDefeated: 0,
@@ -30,6 +31,7 @@ const INITIAL_HUD: HudSnapshot = {
   stageBanner: null,
   stageBannerKind: 'normal',
   cycleIndex: 0,
+  cycleLength: 5,
 };
 
 export default function App() {
@@ -152,6 +154,10 @@ export default function App() {
     engineRef.current?.selectOrUnlockKnife(id);
   }, []);
 
+  const handleSelectMode = useCallback((mode: GameMode) => {
+    engineRef.current?.setMode(mode);
+  }, []);
+
   return (
     <main className="relative w-full h-full overflow-hidden bg-[#0e171e]">
       {/* Atmospheric Workshop Backdrop with Resilient CSS Gradient Fallback */}
@@ -195,8 +201,40 @@ export default function App() {
       {/* Title Overlay — Positioned over lower calm negative space beneath the live spinning target */}
       {hud.screen === 'title' && !armoryOpen && (
         <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col items-center pb-7 sm:pb-10 px-4 pointer-events-none">
-          <div className="mb-4 sm:mb-5">
+          <div className="mb-3 sm:mb-4">
             <TitleLockupSvg />
+          </div>
+
+          {/* Mode Selector (Normal vs Separate Tough Hard Mode) */}
+          <div
+            className="mb-4 flex items-center gap-1 p-1 rounded-lg border border-[#3a4a57] bg-[#121b22]/95 pointer-events-auto"
+            role="group"
+            aria-label="Game difficulty mode"
+          >
+            <button
+              type="button"
+              onClick={() => handleSelectMode('normal')}
+              aria-pressed={hud.mode === 'normal'}
+              className={`h-9 px-5 rounded-md font-[family-name:var(--font-display)] text-lg font-bold tracking-wider uppercase transition-colors cursor-pointer whitespace-nowrap ${
+                hud.mode === 'normal'
+                  ? 'bg-[#e09f34] text-[#141009]'
+                  : 'text-[#b5c2cc] hover:text-white'
+              }`}
+            >
+              Normal
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectMode('hard')}
+              aria-pressed={hud.mode === 'hard'}
+              className={`h-9 px-5 rounded-md font-[family-name:var(--font-display)] text-lg font-bold tracking-wider uppercase transition-colors cursor-pointer whitespace-nowrap ${
+                hud.mode === 'hard'
+                  ? 'bg-[#c94a38] text-[#fff5f2]'
+                  : 'text-[#b5c2cc] hover:text-white'
+              }`}
+            >
+              Hard
+            </button>
           </div>
 
           <div className="flex items-center gap-3 pointer-events-auto">
@@ -204,7 +242,11 @@ export default function App() {
               type="button"
               data-start="true"
               onClick={handleStart}
-              className="h-13 px-9 rounded-lg bg-[#e09f34] hover:bg-[#f0b043] text-[#141009] font-[family-name:var(--font-display)] font-extrabold text-2xl tracking-wider uppercase flex items-center gap-2.5 shadow-[0_5px_0_#946519,0_14px_28px_rgba(0,0,0,0.45)] active:translate-y-[2px] active:shadow-[0_3px_0_#946519] transition-all cursor-pointer whitespace-nowrap"
+              className={`h-13 px-9 rounded-lg font-[family-name:var(--font-display)] font-extrabold text-2xl tracking-wider uppercase flex items-center gap-2.5 active:translate-y-[2px] transition-all cursor-pointer whitespace-nowrap ${
+                hud.mode === 'hard'
+                  ? 'bg-[#c94a38] hover:bg-[#dc5643] text-[#fff7f5] shadow-[0_5px_0_#7d271c,0_14px_28px_rgba(0,0,0,0.45)] active:shadow-[0_3px_0_#7d271c]'
+                  : 'bg-[#e09f34] hover:bg-[#f0b043] text-[#141009] shadow-[0_5px_0_#946519,0_14px_28px_rgba(0,0,0,0.45)] active:shadow-[0_3px_0_#946519]'
+              }`}
             >
               <Play className="w-5 h-5 fill-current" />
               Play
@@ -221,8 +263,10 @@ export default function App() {
             </button>
           </div>
 
-          <p className="mt-6 text-xs sm:text-sm font-medium text-[#b5c2cc]/85 tracking-wide">
-            Click or Space Throw · Esc Pause · M Mute
+          <p className="mt-4 text-xs sm:text-sm font-medium text-[#b5c2cc]/85 tracking-wide">
+            {hud.mode === 'hard'
+              ? 'Tough bosses every 3 stages · Faster spins · Bonus apples'
+              : 'Click or Space Throw · Esc Pause · M Mute'}
           </p>
         </div>
       )}

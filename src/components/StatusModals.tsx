@@ -24,6 +24,13 @@ export function PauseModal({ hud, onResume, onRestart, onTitle }: PauseModalProp
         >
           Paused
         </h2>
+        <div
+          className={`mt-1.5 text-xs font-semibold tracking-wide ${
+            hud.mode === 'hard' ? 'text-[#ff8a73]' : 'text-[#9cb1bf]'
+          }`}
+        >
+          {hud.mode === 'hard' ? 'Hard Mode · Boss every 3 stages' : 'Normal Mode'}
+        </div>
 
         <div className="mt-4 flex items-center justify-center gap-6 py-3 border-y border-[#2b3a45]">
           <div>
@@ -97,6 +104,13 @@ export function GameOverModal({
         >
           {hud.isNewBest ? 'New Best' : 'Game Over'}
         </h2>
+        <div
+          className={`mt-1.5 text-xs font-semibold tracking-wide ${
+            hud.mode === 'hard' ? 'text-[#ff8a73]' : 'text-[#9cb1bf]'
+          }`}
+        >
+          {hud.mode === 'hard' ? 'Hard Mode' : 'Normal Mode'}
+        </div>
 
         <div className="mt-4">
           <div className="hud-label text-xs font-bold text-[#a6b4bf]">Score</div>

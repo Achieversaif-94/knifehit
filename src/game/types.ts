@@ -9,6 +9,8 @@ export type RotationPattern =
   | 'reverse_cycle'
   | 'burst_flip';
 
+export type GameMode = 'normal' | 'hard';
+
 export type TargetTheme =
   | 'oak'
   | 'birch'
@@ -17,7 +19,9 @@ export type TargetTheme =
   | 'lemon'
   | 'cheese'
   | 'shield'
-  | 'compass';
+  | 'compass'
+  | 'donut'
+  | 'crown';
 
 export type KnifeId =
   | 'classic'
@@ -76,6 +80,7 @@ export interface AttachedApple {
 
 export interface StageConfig {
   stage: number;
+  mode: GameMode;
   isBoss: boolean;
   bossName: string | null;
   theme: TargetTheme;
@@ -87,11 +92,15 @@ export interface StageConfig {
   pattern: RotationPattern;
   patternFreq: number;
   bonusApplesOnClear: number;
+  cycleLength: number;
 }
 
 export interface PersistedProgress {
   bestScore: number;
   bestStage: number;
+  hardBestScore: number;
+  hardBestStage: number;
+  lastMode: GameMode;
   apples: number;
   unlockedKnives: KnifeId[];
   equippedKnife: KnifeId;
@@ -101,6 +110,7 @@ export interface PersistedProgress {
 export interface HudSnapshot {
   screen: GameScreen;
   phase: PlayPhase;
+  mode: GameMode;
   score: number;
   bestScore: number;
   stage: number;
@@ -118,11 +128,13 @@ export interface HudSnapshot {
   isNewBest: boolean;
   stageBanner: string | null;
   stageBannerKind: 'normal' | 'boss' | 'clear';
-  /** 0..4 progress pip index inside the current 5-stage boss cycle. */
+  /** Progress pip index inside the current boss cycle (0..cycleLength-1). */
   cycleIndex: number;
+  cycleLength: number;
 }
 
 export interface RunSummary {
+  mode: GameMode;
   score: number;
   bestScore: number;
   stage: number;

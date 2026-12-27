@@ -7,7 +7,7 @@ export const TAU = Math.PI * 2;
  * Minimum safe angular separation between two stuck knives (radians).
  * Matches visual blade + handle width at target radius ~110px (~10.5 deg).
  */
-export const KNIFE_HIT_ANGLE = 0.185;
+export const KNIFE_HIT_ANGLE = 0.165;
 
 /** Generous slice hit arc for apples on the rim (~16 deg). */
 export const APPLE_HIT_ANGLE = 0.28;
@@ -17,6 +17,9 @@ export const STORAGE_KEY = 'knife_hit_progress_v1';
 export const DEFAULT_PROGRESS: PersistedProgress = {
   bestScore: 0,
   bestStage: 1,
+  hardBestScore: 0,
+  hardBestStage: 1,
+  lastMode: 'normal',
   apples: 0,
   unlockedKnives: ['classic'],
   equippedKnife: 'classic',
@@ -130,6 +133,15 @@ export function sanitizeProgress(raw: unknown): PersistedProgress {
       typeof obj.bestStage === 'number' && Number.isFinite(obj.bestStage)
         ? Math.max(1, Math.floor(obj.bestStage))
         : 1,
+    hardBestScore:
+      typeof obj.hardBestScore === 'number' && Number.isFinite(obj.hardBestScore)
+        ? Math.max(0, Math.floor(obj.hardBestScore))
+        : 0,
+    hardBestStage:
+      typeof obj.hardBestStage === 'number' && Number.isFinite(obj.hardBestStage)
+        ? Math.max(1, Math.floor(obj.hardBestStage))
+        : 1,
+    lastMode: obj.lastMode === 'hard' ? 'hard' : 'normal',
     apples:
       typeof obj.apples === 'number' && Number.isFinite(obj.apples)
         ? Math.max(0, Math.floor(obj.apples))

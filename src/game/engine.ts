@@ -13,6 +13,7 @@ import { buildStageConfig, stepTargetRotation } from './stages';
 import type {
   AttachedApple,
   AttachedKnife,
+  GameMode,
   GameScreen,
   HudSnapshot,
   KnifeId,
@@ -162,6 +163,7 @@ export class KnifeHitEngine {
   // State machine.
   private screen: GameScreen = 'title';
   private phase: PlayPhase = 'active';
+  private mode: GameMode = 'normal';
   private progress: PersistedProgress;
   private score = 0;
   private runApples = 0;
@@ -231,8 +233,9 @@ export class KnifeHitEngine {
     this.ctx = context;
     this.onHudUpdate = onHudUpdate;
     this.progress = loadProgress();
+    this.mode = this.progress.lastMode;
     this.audio = new GameAudio(this.progress.muted);
-    this.stageConfig = buildStageConfig(1);
+    this.stageConfig = buildStageConfig(1, this.mode);
 
     // Pre-allocate particle and popup pools.
     for (let i = 0; i < PARTICLE_POOL_SIZE; i += 1) {
@@ -368,14 +371,34 @@ export class KnifeHitEngine {
     document.body.dataset.state = next;
   }
 
+  public setMode(mode: GameMode): void {
+    if (this.mode === mode) return;
+    this.audio.unlock();
+    this.audio.playClick();
+    this.mode = mode;
+    this.progress = { ...this.progress, lastMode: mode };
+    saveProgress(this.progress);
+    this.stageConfig = buildStageConfig(1, mode);
+    this.emitHud();
+  }
+
+  private getCurrentBestScore(): number {
+    return this.mode === 'hard' ? this.progress.hardBestScore : this.progress.bestScore;
+  }
+
+  private getCurrentBestStage(): number {
+    return this.mode === 'hard' ? this.progress.hardBestStage : this.progress.bestStage;
+  }
+
   private emitHud(): void {
     this.onHudUpdate({
       screen: this.screen,
       phase: this.phase,
+      mode: this.mode,
       score: Math.round(this.score),
-      bestScore: Math.round(this.progress.bestScore),
+      bestScore: Math.round(this.getCurrentBestScore()),
       stage: this.stageConfig.stage,
-      bestStage: this.progress.bestStage,
+      bestStage: this.getCurrentBestStage(),
       isBoss: this.stageConfig.isBoss,
       bossName: this.stageConfig.bossName,
       knivesRemaining: this.knivesRemaining,
@@ -389,11 +412,17 @@ export class KnifeHitEngine {
       isNewBest: this.isNewBest,
       stageBanner: this.stageBanner,
       stageBannerKind: this.stageBannerKind,
-      cycleIndex: (this.stageConfig.stage - 1) % 5,
+      cycleIndex: (this.stageConfig.stage - 1) % this.stageConfig.cycleLength,
+      cycleLength: this.stageConfig.cycleLength,
     });
   }
 
-  public startNewGame(): void {
+  public startNewGame(modeOverride?: GameMode): void {
+    if (modeOverride && modeOverride !== this.mode) {
+      this.mode = modeOverride;
+      this.progress = { ...this.progress, lastMode: modeOverride };
+      saveProgress(this.progress);
+    }
     this.audio.unlock();
     this.audio.playClick();
     this.score = 0;
@@ -416,7 +445,7 @@ export class KnifeHitEngine {
   }
 
   private loadStage(stageNum: number): void {
-    this.stageConfig = buildStageConfig(stageNum);
+    this.stageConfig = buildStageConfig(stageNum, this.mode);
     this.phase = 'active';
     this.phaseTimer = 0;
     this.stageElapsed = 0;
@@ -439,7 +468,12 @@ export class KnifeHitEngine {
     this.targetFlash = 0;
     this.stageEntry = 0;
 
-    if (stageNum > this.progress.bestStage) {
+    if (this.mode === 'hard') {
+      if (stageNum > this.progress.hardBestStage) {
+        this.progress.hardBestStage = stageNum;
+        saveProgress(this.progress);
+      }
+    } else if (stageNum > this.progress.bestStage) {
       this.progress.bestStage = stageNum;
       saveProgress(this.progress);
     }
@@ -909,7 +943,12 @@ export class KnifeHitEngine {
 
     const pts = computeStickPoints(slicedCount);
     this.score += pts;
-    if (this.score > this.progress.bestScore) {
+    if (this.mode === 'hard') {
+      if (this.score > this.progress.hardBestScore) {
+        this.progress.hardBestScore = this.score;
+        this.isNewBest = true;
+      }
+    } else if (this.score > this.progress.bestScore) {
       this.progress.bestScore = this.score;
       this.isNewBest = true;
     }
